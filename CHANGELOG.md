@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-03
+
 ### Added
 
 - The “Send an e-mail with SendGrid” scene action: a plain-text e-mail to the
@@ -23,3 +25,6 @@ the notes of the version's GitHub Release.
   SendGrid's error body or a 403; a key refused by SendGrid never sent again
   by itself.
 - Global or EU data region.
+
+[Unreleased]: https://github.com/LM1LC3N7/gladys-sendgrid/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/LM1LC3N7/gladys-sendgrid/releases/tag/v0.1.1

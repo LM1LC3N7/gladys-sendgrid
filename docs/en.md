@@ -1,61 +1,96 @@
-# Demo Devices Template
+# SendGrid for Gladys
 
-This is the user documentation of the integration. Gladys re-hosts this file
-and shows a permanent **Documentation** link to it in the Configuration screen
-(in the user's language, with English as the fallback) — it is when
-configuring that the user needs it most. Keep the short onboarding hints in
-the `section` blocks of the manifest `config_schema`; put the long
-step-by-step (screenshots, troubleshooting…) here.
+Unofficial integration, not affiliated with Twilio SendGrid. It **sends** e-mails from your scenes through
+your SendGrid account with the Mail Send API v3; it never reads any. This integration has never been tested
+with a real SendGrid account: it was built from the official SendGrid documentation and tested against local
+fake servers. Reports are welcome.
 
-## What you get
+## What leaves, and when
 
-Six demo devices show up after installation: a weather station (real data
-from Open-Meteo), a switch, a dimmable light, a smart plug with power
-metering, a motion sensor and a camera.
+An e-mail leaves only on one of these two paths:
 
-## Configuration
+1. **The “Send an e-mail with SendGrid” scene action**: one plain-text e-mail, with an optional subject (the
+   default subject otherwise), to the **recipients of the configuration**: all of them when the
+   “Recipient” field is empty, or the one it names. An address that is not in the list is refused and
+   nothing leaves: a scene cannot write to anyone else. Each recipient receives the e-mail alone (nobody
+   sees the others). Its output `message_id` is the SendGrid id of the e-mail (`X-Message-Id`).
+2. **The Test button**, in SendGrid **sandbox mode**, to the first recipient: SendGrid checks the key and the
+   test message and delivers nothing. Whether SendGrid also checks the sender in sandbox mode is not
+   confirmed: the first real e-mail tells. The button calls SendGrid at each click, outside the daily limit
+   (bounded by the 2 requests at once and the pause). If SendGrid ignored the sandbox flag, the test e-mail
+   would really be delivered (not checked on a real account yet).
 
-1. Open the **Configuration** tab of the integration.
-2. Set the **latitude** and **longitude** the demo weather station should
-   observe (they default to Paris), and pick your temperature unit.
-   The **refresh interval** sets how often the weather station and the
-   plug's power are read: every 5 minutes by default, every minute at most.
-3. Save: the devices appear in the **Discovery** tab, ready to be added.
+Nothing is sent at start-up, on a schedule, on a reconnection or when the configuration is saved. The Gladys
+messages (“Send a message” action, system messages) are not relayed: this integration only serves scenes.
 
-The **Prefer the local connection** toggle drives the demo plug: it reports
-the channel it actually uses as a badge (local or cloud), with an orange dot
-when it runs degraded (local refused, cloud fallback).
+## Setting up
 
-## Actions
+1. In SendGrid, **Settings → API Keys → Create API Key**, choose **Restricted Access** and give **Mail Send**
+   only (full access works too, but is not needed). Copy the key (it starts with `SG.`; SendGrid shows it
+   once).
+2. **Settings → Sender Authentication**: verify the sender address (Single Sender Verification) or
+   authenticate its domain. Without it, SendGrid refuses every e-mail (“not the sender address”).
+3. In Gladys, fill in the key, the data region (EU only for an account or subuser created in the SendGrid EU
+   region), the sender address, optionally the sender name, the recipients (1 to 10 addresses separated by
+   commas), the default subject and the daily limit; save, then click **Test**.
 
-- **Test the weather provider** — performs a live request to Open-Meteo and
-  shows the current temperature and humidity under the button.
-- **Identify a device** — pick one of your devices in the list and it will
-  signal itself (the demo light "blinks" in the logs).
+The API key is kept by Gladys in its database, never shown again, and sent only to SendGrid.
 
-## Scenes
+## What protects your account and your plan
 
-The integration adds its own cards to the scene editor (Gladys 5.1 or
-later), under the **Integrations** category:
+- **Fixed recipients and sender**: only the administrator chooses them, in the configuration.
+- **Daily limit** (20 by default, 1 to 500): at most this many e-mails over any 24 hours, **one per
+  recipient** (an e-mail to 3 recipients counts 3). Beyond it nothing is sent (an e-mail that does not fit
+  for all its recipients is refused whole) and the action fails with the time of the next possible e-mail.
+  The count is kept in `/data` across restarts. An e-mail is counted before it leaves. It is given back only
+  when nothing left: SendGrid answered 400, 401, 403, 413 or 429, or the connection never opened
+  (connection refused, unknown name, network unreachable). No answer, a cut connection, a 5xx or any other
+  4xx (408, 418, a company relay's 499...) keep it counted: it may have left.
+- **/data not safe**: while `/data` is not read yet, unreadable, too slow (more than 1 second) or a write
+  fails, the count could not survive a restart. Then only **2 e-mails per rolling 24 hours** leave (counted
+  in memory, one per recipient); the next is refused (“/data is unread, unreadable or cannot be written…”)
+  and the status says so. A `/data` that does not exist yet (first start) is normal: the daily limit applies.
+  Once `/data` works again, the normal limit applies again.
+- **Never sent twice**: SendGrid accepts an e-mail with a `202 Accepted`; the integration never sends an
+  e-mail again, whatever happened (no answer, a cut connection, a server error). When SendGrid did not
+  confirm, the action fails with “it may have been sent, so it is not sent again”.
+- **Texts bounded**: subject on one line (line breaks removed), 200 characters at most; text 10,000
+  characters at most; plain text only, click and open tracking turned off.
+- **At most 2 e-mails at once**, 10 waiting; beyond, or when the wait would leave too little time, “too many
+  e-mails at once” and nothing is sent. An e-mail waiting while the key, the region or the sender changes,
+  or whose recipient is removed from the list, is not sent.
+- **Slow down**: after a 429 (too many requests) or a SendGrid server error (5xx, even with an unreadable
+  body), nothing is sent for 60 seconds, doubled at each new failure up to 1 hour (a `Retry-After` or
+  `X-RateLimit-Reset` of SendGrid is followed up to 6 hours), Test included. The pause is kept in `/data`;
+  an e-mail accepted while it began does not lift it.
+- **Refused key**: only a 401 carrying SendGrid's own error body. Then nothing more is sent with this key
+  until the key or the region changes or the Test button succeeds (the Test button tries a refused key too,
+  outside a pause). Only two 8-bit prints of a salted HMAC are kept in `/data`, never the key; a new key entered while the integration runs is tried even if its prints happen to match (a key entered while it was stopped is blocked by such a match, 1 chance in 65,536: the Test button then lifts it). Not a refusal of the key: a 401 without SendGrid's body
+  (empty, a proxy page, a cut answer), a 403 (sender not verified, key without the “Mail Send” access), a
+  refused e-mail (400, 413). A 401 without SendGrid's body and a 403 are not tried again at each e-mail
+  either: they set the same pause as a 429 (60 seconds doubled up to 1 hour, kept in `/data`, Test
+  included); nothing is kept about the key. Saving another key, region or sender address lifts such a pause
+  at once (a 429 or 5xx pause stays).
 
-- **Motion detected** (trigger) — starts the scene when a demo motion sensor
-  sees something move. Optionally pick the sensor and what moved (person,
-  animal); left empty, any detection matches. The following actions can
-  read what moved with `{{triggerEvent.data.target}}`.
-- **Identify a device** (action) — makes the chosen device signal itself.
-  It returns whether the device could signal itself, so the following
-  actions can depend on it.
+## Status
 
-## Dashboard
+| Status                                                           | Meaning                                                                                 |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Ready                                                            | Settings filled in; the key is checked at the first e-mail or the Test button.          |
+| SendGrid accepted the last e-mail                                | With the count of the last 24 hours and the limit.                                      |
+| SendGrid accepted the key and the test message                   | The last Test succeeded (nothing delivered).                                            |
+| Refused key / sender not verified / paused / daily limit reached | Nothing is sent; the text says until when or what to change.                            |
+| Daily counter not saved                                          | `/data` is unread, read-only or slow: only 2 e-mails per 24 hours leave until it works. |
 
-Add the **Demo status** widget to a dashboard: it shows the live
-temperature of the weather station and the power of the office plug, the
-connection the plug currently uses (orange when degraded) and the observed
-location. Its **Identify the light** button makes the demo light signal
-itself.
+## Privacy
 
-## Troubleshooting
+The logs show addresses masked (`j***@e***.com`); the key, subjects and texts are never logged, put in the
+status or written to `/data`, nor the texts of SendGrid's error answers (they may quote an address).
+`/data/sendgrid.json` holds the times of the e-mails of the last 24 hours, the pause and the prints of a
+refused key.
 
-The integration logs everything it does: check the integration logs from the
-Gladys UI (or `docker logs` on the host) with `LOG_LEVEL=debug` for the full
-detail.
+## Limits
+
+- Plain text only; no attachment, no template, no HTML.
+- E-mails are not received.
+- The sending quotas of your SendGrid plan apply on top of the daily limit; every e-mail counts in your plan.

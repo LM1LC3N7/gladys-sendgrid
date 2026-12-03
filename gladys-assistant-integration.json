@@ -1,177 +1,194 @@
 {
   "manifest_version": 1,
-  "type": "device",
-  "name": "Demo Devices Template",
+  "type": "provider",
+  "name": "SendGrid",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "Unofficial: e-mails from your scenes sent through your SendGrid account.",
+    "fr": "Non officiel : e-mails de vos scènes envoyés via votre compte SendGrid."
   },
-  "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
+  "version": "0.1.0",
+  "docker_image": "ghcr.io/lm1lc3n7/gladys-sendgrid:0.1.0",
   "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
-  "transports": ["local", "cloud"],
+  "cover_image": "https://raw.githubusercontent.com/LM1LC3N7/gladys-sendgrid/main/cover.png",
+  "categories": ["notifications"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": { "en": "SendGrid in Gladys", "fr": "SendGrid dans Gladys" },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Unofficial integration, not affiliated with Twilio SendGrid. It only sends e-mails, never reads any, through the “Send an e-mail with SendGrid” scene action, and only to the recipients listed below. In SendGrid, create an API key with the “Mail Send” access only (Settings, API Keys, Restricted Access), verify the sender address (Single Sender Verification) or its domain, then click “Test”: SendGrid checks the key and a test message in sandbox mode and delivers nothing. Every e-mail counts in your SendGrid plan; the daily limit below stops a runaway scene.",
+        "fr": "Intégration non officielle, sans lien avec Twilio SendGrid. Elle envoie des e-mails, n’en lit jamais, par l’action de scène « Envoyer un e-mail avec SendGrid », et seulement aux destinataires listés ci-dessous. Dans SendGrid, créez une clé d’API avec le seul accès « Mail Send » (Settings, API Keys, Restricted Access), vérifiez l’adresse de l’expéditeur (Single Sender Verification) ou son domaine, puis cliquez sur « Tester » : SendGrid vérifie la clé et un message de test en mode bac à sable et ne distribue rien. Chaque e-mail compte dans votre forfait SendGrid ; le plafond journalier ci-dessous arrête une scène qui s’emballe."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://app.sendgrid.com/settings/api_keys",
+          "label": { "en": "SendGrid API keys", "fr": "Clés d’API SendGrid" }
+        },
+        {
+          "url": "https://app.sendgrid.com/settings/sender_auth",
+          "label": {
+            "en": "SendGrid sender authentication",
+            "fr": "Authentification de l’expéditeur SendGrid"
+          }
+        },
+        {
+          "url": "https://github.com/LM1LC3N7/gladys-sendgrid/blob/main/docs/en.md",
+          "label": { "en": "Guide (English)", "fr": "Guide (anglais)" }
+        },
+        {
+          "url": "https://github.com/LM1LC3N7/gladys-sendgrid/blob/main/docs/fr.md",
+          "label": { "en": "Guide (French)", "fr": "Guide (français)" }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
+      "key": "api_key",
+      "type": "secret",
       "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "label": { "en": "API key", "fr": "Clé d’API" },
+      "description": {
+        "en": "Starts with “SG.”; give it the “Mail Send” access only. Kept by Gladys in its database, never shown again, sent only to SendGrid.",
+        "fr": "Commence par « SG. » ; donnez-lui le seul accès « Mail Send ». Gardée par Gladys dans sa base, jamais réaffichée, envoyée seulement à SendGrid."
+      }
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
+      "key": "region",
       "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
       "required": false,
-      "default": "celsius",
+      "default": "global",
+      "label": { "en": "Data region", "fr": "Région des données" },
+      "description": {
+        "en": "EU only for an account or subuser created in the SendGrid EU region (its key only works on the EU host).",
+        "fr": "UE seulement pour un compte ou sous-utilisateur créé dans la région UE de SendGrid (sa clé ne fonctionne que sur l’hôte UE)."
+      },
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "global",
+          "label": { "en": "Global (api.sendgrid.com)", "fr": "Mondiale (api.sendgrid.com)" }
+        },
+        {
+          "value": "eu",
+          "label": { "en": "EU (api.eu.sendgrid.com)", "fr": "UE (api.eu.sendgrid.com)" }
+        }
       ]
     },
     {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "key": "sender_email",
+      "type": "string",
+      "required": true,
+      "label": { "en": "Sender address", "fr": "Adresse de l’expéditeur" },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "Must be verified in SendGrid (Single Sender Verification, or an authenticated domain), otherwise SendGrid refuses every e-mail.",
+        "fr": "Doit être vérifiée chez SendGrid (Single Sender Verification, ou un domaine authentifié), sinon SendGrid refuse chaque e-mail."
       },
+      "placeholder": { "en": "home@example.com", "fr": "maison@example.com" }
+    },
+    {
+      "key": "sender_name",
+      "type": "string",
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": "Gladys",
+      "label": { "en": "Sender name", "fr": "Nom de l’expéditeur" }
+    },
+    {
+      "key": "recipients",
+      "type": "string",
+      "required": true,
+      "label": { "en": "Recipients", "fr": "Destinataires" },
+      "description": {
+        "en": "1 to 10 addresses separated by commas. The scenes write only to these: to all of them, or to the one the action names. Each recipient receives the e-mail alone (no one sees the others) and counts as one e-mail.",
+        "fr": "1 à 10 adresses séparées par des virgules. Les scènes n’écrivent qu’à elles : à toutes, ou à celle que l’action nomme. Chaque destinataire reçoit l’e-mail seul (personne ne voit les autres) et compte pour un e-mail."
+      },
+      "placeholder": {
+        "en": "me@example.com, you@example.com",
+        "fr": "moi@example.com, toi@example.com"
+      }
+    },
+    {
+      "key": "default_subject",
+      "type": "string",
+      "required": false,
+      "default": "Gladys",
+      "label": { "en": "Default subject", "fr": "Objet par défaut" },
+      "description": {
+        "en": "Used by the scene action when it gives no subject.",
+        "fr": "Utilisé par l’action de scène quand elle ne donne pas d’objet."
+      }
+    },
+    {
+      "key": "daily_limit",
+      "type": "number",
+      "required": false,
+      "default": 20,
+      "min": 1,
+      "max": 500,
+      "label": { "en": "Daily limit of e-mails", "fr": "Plafond journalier d’e-mails" },
+      "description": {
+        "en": "At most this many e-mails in any 24 hours, one per recipient (Test excluded); beyond, nothing is sent and the action fails. Kept across restarts.",
+        "fr": "Au plus ce nombre d’e-mails sur 24 heures glissantes, un par destinataire (Tester exclu) ; au-delà, rien n’est envoyé et l’action échoue. Conservé aux redémarrages."
+      }
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
-    }
-  ],
-  "scene_triggers": [
-    {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "test_connection",
+      "timeout_seconds": 30,
+      "label": { "en": "Test", "fr": "Tester" },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
-      },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
-        }
-      ],
-      "variables": [
-        {
-          "key": "target",
-          "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
-        }
-      ]
+        "en": "Sends a test e-mail to the first recipient in SendGrid sandbox mode with the saved settings: SendGrid checks the key and the message and delivers nothing (whether it checks the sender in sandbox mode is not confirmed). It calls SendGrid each time, outside the daily limit.",
+        "fr": "Envoie un e-mail de test au premier destinataire en mode bac à sable de SendGrid avec les réglages enregistrés : SendGrid vérifie la clé et le message et ne distribue rien (qu’il vérifie l’expéditeur en bac à sable n’est pas confirmé). Il appelle SendGrid à chaque fois, hors plafond journalier."
+      }
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "send_email",
+      "label": { "en": "Send an e-mail with SendGrid", "fr": "Envoyer un e-mail avec SendGrid" },
       "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+        "en": "Sends one plain-text e-mail to the recipients of the configuration, within the daily limit. Never sent twice: when SendGrid does not confirm, the action fails without sending again.",
+        "fr": "Envoie un e-mail en texte brut aux destinataires de la configuration, dans la limite du plafond journalier. Jamais envoyé deux fois : si SendGrid ne confirme pas, l’action échoue sans renvoyer."
       },
-      "timeout_seconds": 15,
+      "timeout_seconds": 30,
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "key": "to",
+          "type": "string",
+          "required": false,
+          "label": {
+            "en": "Recipient (empty: every recipient of the configuration)",
+            "fr": "Destinataire (vide : tous les destinataires de la configuration)"
+          },
+          "description": {
+            "en": "One of the addresses of the configuration; any other is refused.",
+            "fr": "Une des adresses de la configuration ; toute autre est refusée."
+          },
+          "placeholder": { "en": "me@example.com", "fr": "moi@example.com" }
+        },
+        {
+          "key": "subject",
+          "type": "string",
+          "required": false,
+          "label": {
+            "en": "Subject (empty: the default subject)",
+            "fr": "Objet (vide : l’objet par défaut)"
+          }
+        },
+        {
+          "key": "text",
+          "type": "string",
+          "required": true,
+          "label": { "en": "Text", "fr": "Texte" }
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "message_id",
+          "type": "string",
+          "label": { "en": "SendGrid message id", "fr": "Identifiant SendGrid du message" }
         }
       ]
-    }
-  ],
-  "widgets": [
-    {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
-      },
-      "icon": "activity",
-      "action_timeout_seconds": 15
     }
   ]
 }

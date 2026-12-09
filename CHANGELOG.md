@@ -10,6 +10,10 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+### Changed
+
+- Trademark notice in the README, the docs and THIRD_PARTY_NOTICES.md
+
 ## [0.1.1] - 2026-12-03
 
 ### Added

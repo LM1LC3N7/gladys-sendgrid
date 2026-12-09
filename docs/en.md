@@ -94,3 +94,5 @@ refused key.
 - Plain text only; no attachment, no template, no HTML.
 - E-mails are not received.
 - The sending quotas of your SendGrid plan apply on top of the daily limit; every e-mail counts in your plan.
+
+SendGrid and its logo are trademarks of Twilio Inc. This integration is unofficial and is not affiliated with, endorsed or sponsored by Twilio Inc.

@@ -38,3 +38,5 @@ Open points and decisions: [TODO.md](TODO.md).
 
 Apache-2.0 ([LICENSE](LICENSE)). No third-party code besides the Gladys SDK:
 see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+SendGrid and its logo are trademarks of Twilio Inc. This integration is unofficial and is not affiliated with, endorsed or sponsored by Twilio Inc.

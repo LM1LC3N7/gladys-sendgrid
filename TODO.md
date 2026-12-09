@@ -98,3 +98,4 @@
 - **The API key is a `secret` field** (`SG.` + id + `.` + secret, letters,
   digits, `-`, `_`), never logged; checked locally so no CR/LF reaches the
   header.
+- Logo (2026-12-09): none, Twilio Trademark Usage Guidelines (twilio.com/en-us/legal/trademark): logos only with express written permission, plain-text use allowed, own branding must stay more prominent; mention only; owner Twilio Inc. read in the footer and the existing notice.

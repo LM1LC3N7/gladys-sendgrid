@@ -100,3 +100,5 @@ dernières 24 heures, la pause et les empreintes d’une clé refusée.
 - Les e-mails ne sont pas reçus.
 - Les quotas d’envoi de votre forfait SendGrid s’ajoutent au plafond journalier ; chaque e-mail compte dans
   votre forfait.
+
+SendGrid et son logo sont des marques de Twilio Inc. Cette intégration est non officielle, sans lien avec Twilio Inc. ni approuvée par Twilio Inc.
